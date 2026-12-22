@@ -1,0 +1,36 @@
+# SolidCraft on FlowRV: interactor-solidcraft-guest's engine glue, built as a
+# plain static glibc RV64 program for FlowRV's Linux-syscall bridge instead of
+# a godot-sandbox vmcall guest. The engine is the sibling checkout
+# ../solidcraft (bherbruck/solidcraft), as in interactor-solidcraft-guest.
+[package]
+name = "solidcraft-flowrv-guest"
+version = "0.1.0"
+edition = "2024"
+license = "Apache-2.0 OR MIT"
+description = "FlowRV guest that runs SolidCraft scripts and prints meshes"
+
+[dependencies]
+solidcraft-engine = { path = "../../../solidcraft/crates/engine" }
+serde_json = "1"
+
+# The engine's own [patch.crates-io] does not reach a path dependency, so it
+# is restated here against the sibling engine's vendor/ dir.
+[patch.crates-io]
+ecolor = { path = "../../../solidcraft/vendor/egui/crates/ecolor" }
+eframe = { path = "../../../solidcraft/vendor/egui/crates/eframe" }
+egui = { path = "../../../solidcraft/vendor/egui/crates/egui" }
+egui-wgpu = { path = "../../../solidcraft/vendor/egui/crates/egui-wgpu" }
+egui-winit = { path = "../../../solidcraft/vendor/egui/crates/egui-winit" }
+egui_glow = { path = "../../../solidcraft/vendor/egui/crates/egui_glow" }
+emath = { path = "../../../solidcraft/vendor/egui/crates/emath" }
+epaint = { path = "../../../solidcraft/vendor/egui/crates/epaint" }
+epaint_default_fonts = { path = "../../../solidcraft/vendor/egui/crates/epaint_default_fonts" }
+winit = { path = "../../../solidcraft/vendor/winit" }
+
+[workspace]
+
+[profile.release]
+debug = false
+# Thin LTO: a new input file recompiles only this crate and relinks.
+lto = "thin"
+codegen-units = 16
